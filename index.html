@@ -413,6 +413,17 @@
   </div>
 </div>
 
+<div class="modal" id="cmodal">
+  <div class="modal-box">
+    <div class="check" id="cIcon">✕</div>
+    <h3 class="display" id="cTitle">Otkazivanje termina</h3>
+    <p id="cText"><span class="spin"></span>Učitavam termin…</p>
+    <div class="m-details" id="cDetails" style="display:none"></div>
+    <button class="btn btn-dark" id="cBtn" style="display:none;background:var(--red)">Da, otkaži termin</button>
+    <button class="m-close" onclick="closeCancel()">Zatvori</button>
+  </div>
+</div>
+
 <script>
 /* ===== PODEŠAVANJA SALONA ===== */
 // Link Google Apps Script web aplikacije (vidi UPUTSTVO.md). Dok je prazno, sajt radi u DEMO režimu bez slanja zahteva.
@@ -632,6 +643,54 @@ function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
     const h = HOURS[i];
     return `<li class="${i===todayIdx?'today':''} ${h?'':'closed'}"><span>${DAYS_LONG[i]}${i===todayIdx?' (danas)':''}</span><span>${h ? pad(h[0])+':00 – '+pad(h[1])+':00' : 'Ne radimo'}</span></li>`;
   }).join('');
+})();
+
+/* ---- Otkazivanje preko linka iz mejla (?otkazi=ID&c=KLJUČ) ---- */
+function closeCancel(){
+  $('cmodal').classList.remove('show');
+  try { history.replaceState(null, '', location.pathname); } catch(e){}
+}
+function showCancelDetails(b){
+  if (!b) return;
+  const d = $('cDetails'); d.style.display = 'block';
+  d.innerHTML = [['Usluga',b.service],['Dan',b.day],['Vreme',b.time],['Ime',b.name]]
+    .map(x => `<div><span>${x[0]}</span><b>${escapeHtml(String(x[1]))}</b></div>`).join('');
+}
+function cancelResult(title, text, ok){
+  $('cIcon').textContent = ok ? '✓' : '!';
+  $('cTitle').textContent = title;
+  $('cText').textContent = text;
+  $('cBtn').style.display = 'none';
+}
+(async function(){
+  const q = new URLSearchParams(location.search);
+  const id = q.get('otkazi'), c = q.get('c');
+  if (!id || !c) return;
+  $('cmodal').classList.add('show');
+  if (!LIVE){ cancelResult('Otkazivanje nije dostupno', 'Sajt još nije povezan sa sistemom za zakazivanje.', false); return; }
+  try {
+    const res = await fetch(`${API_URL}?action=cancelinfo&id=${encodeURIComponent(id)}&c=${encodeURIComponent(c)}&t=${Date.now()}`);
+    const data = await res.json();
+    if (!data.ok){ cancelResult(data.title || 'Greška', data.text || 'Link nije ispravan.', false); return; }
+    showCancelDetails(data.booking);
+    if (data.blocked){ cancelResult(data.blocked.title, data.blocked.text, false); return; }
+    $('cText').textContent = 'Da li sigurno želiš da otkažeš ovaj termin?';
+    const btn = $('cBtn'); btn.style.display = '';
+    btn.onclick = async () => {
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Otkazujem…';
+      try {
+        const r2 = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'cancel', id, c})});
+        const d2 = await r2.json();
+        cancelResult(d2.title || (d2.ok ? 'Termin je otkazan' : 'Greška'), d2.text || '', !!d2.ok);
+        if (d2.ok && d2.booking && d2.booking.date){ delete busyCache[d2.booking.date]; renderSlots(); }
+      } catch(e){
+        btn.disabled = false; btn.textContent = 'Pokušaj ponovo';
+        $('cText').textContent = 'Veza nije uspela. Proveri internet i pokušaj ponovo.';
+      }
+    };
+  } catch(e){
+    cancelResult('Greška u vezi', 'Ne mogu da učitam termin. Proveri internet i osveži stranicu.', false);
+  }
 })();
 
 document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => $('menu').classList.remove('open')));
