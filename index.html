@@ -434,7 +434,7 @@ const SLOT_MIN = 25; // korak termina: 20 min usluga + 5 min pauze
 const HOURS = {1:[9,17],2:[9,17],3:[9,17],4:[9,17],5:[9,17],6:[9,17],0:null};
 const SERVICES = [
   {id:'fade',   name:'Fade šišanje',          price:900, dur:20, desc:'Postepeni prelaz od kože ili kratke dužine, oblikovanje gornjeg dela i oštre konture.', badge:'Najtraženije'},
-  {id:'combo',  name:'Fade i sređivanje brade', price:1200, dur:40, desc:'Kompletan paket: fade šišanje i sređivanje brade u jednom terminu, uz uštedu.'},
+  {id:'combo',  name:'Fade i sređivanje brade', price:1400, dur:40, desc:'Kompletan paket: fade šišanje i sređivanje brade u jednom terminu od 40 minuta.'},
   {id:'klas',   name:'Klasično šišanje',      price:700, dur:20, desc:'Tradicionalno muško šišanje makazama i mašinicom, po tvojoj želji.'},
   {id:'nula',   name:'Šišanje na nulu',       price:500, dur:20, desc:'Brzo i ravnomerno šišanje mašinicom na nulu ili broj po izboru.'},
   {id:'brada',  name:'Sređivanje brade',      price:500, dur:20, desc:'Oblikovanje i skraćivanje brade, čiste linije trimerom i britvom.'},
@@ -669,7 +669,7 @@ function cancelResult(title, text, ok){
   $('cmodal').classList.add('show');
   if (!LIVE){ cancelResult('Otkazivanje nije dostupno', 'Sajt još nije povezan sa sistemom za zakazivanje.', false); return; }
   try {
-    const res = await fetch(`${API_URL}?action=cancelinfo&id=${encodeURIComponent(id)}&c=${encodeURIComponent(c)}&t=${Date.now()}`);
+    const res = await fetch(`${API_URL}?action=cancelinfo&id=${encodeURIComponent(id)}&kod=${encodeURIComponent(c)}&t=${Date.now()}`);
     const data = await res.json();
     if (!data.ok){ cancelResult(data.title || 'Greška', data.text || 'Link nije ispravan.', false); return; }
     showCancelDetails(data.booking);
