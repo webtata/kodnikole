@@ -431,11 +431,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbx2O0h_2YILmmKsTUBzzDsO
 const BARBER = 'Nikola'; // jedini frizer koji radi po zakazivanju (Nenad radi bez zakazivanja)
 const SLOT_MIN = 25; // korak termina: 20 min usluga + 5 min pauze
 // Radno vreme: 0=nedelja ... 6=subota, null = ne radi
-const HOURS = {1:[9,17],2:[9,17],3:[9,17],4:[9,17],5:[9,17],6:[9,17],0:null};
+const HOURS = {1:[9,17],2:[9,17],3:[9,17],4:[9,17],5:[9,17],6:[8,14],0:null};
 const SERVICES = [
   {id:'fade',   name:'Fade šišanje',          price:900, dur:20, desc:'Postepeni prelaz od kože ili kratke dužine, oblikovanje gornjeg dela i oštre konture.', badge:'Najtraženije'},
   {id:'combo',  name:'Fade i sređivanje brade', price:1400, dur:40, desc:'Kompletan paket: fade šišanje i sređivanje brade u jednom terminu od 40 minuta.'},
   {id:'klas',   name:'Klasično šišanje',      price:700, dur:20, desc:'Tradicionalno muško šišanje makazama i mašinicom, po tvojoj želji.'},
+  {id:'kbrada', name:'Klasično šišanje i brada', price:1200, dur:40, desc:'Klasično šišanje i sređivanje brade u jednom terminu od 40 minuta.'},
   {id:'nula',   name:'Šišanje na nulu',       price:500, dur:20, desc:'Brzo i ravnomerno šišanje mašinicom na nulu ili broj po izboru.'},
   {id:'brada',  name:'Sređivanje brade',      price:500, dur:20, desc:'Oblikovanje i skraćivanje brade, čiste linije trimerom i britvom.'},
   {id:'dbrada', name:'Sređivanje duge brade', price:600, dur:20, desc:'Skraćivanje i oblikovanje duže brade makazama i trimerom, uredne konture i nega uljem.'},
